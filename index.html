@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Japan Expedition 2026 | Travel Concierge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-on-surface: #1D1B20;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .google-sans {
+            font-family: 'Google Sans', sans-serif;
+        }
+
+        /* Material 3 Card Style */
+        .m3-card {
+            background-color: #fdfcfd;
+            border-radius: 28px;
+            padding: 24px;
+            transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
+            border: 1px solid var(--md-sys-color-surface-variant);
+        }
+
+        .m3-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background-color: #f7f2fa;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 320px;
+            max-height: 400px;
+        }
+
+        /* Custom Scrollbar for Chips */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .chip {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--md-sys-color-outline);
+            white-space: nowrap;
+        }
+
+        .chip-active {
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: transparent;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover { transform: scale(1.05); }
+
+        @media (max-width: 640px) {
+            .m3-card { border-radius: 16px; padding: 16px; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<!-- Chosen Palette: M3 Tonal Purple & Lavender (Aura) -->
+<!-- Application Structure Plan: 
+     The application is designed as a 'Unified Travel Command'. 
+     1. Top Navigation: Uses M3 Top App Bar style for consistent access to Itinerary, Logistics, and Maps.
+     2. Dashboard Header: Summarizes the 2026 trip stats (Nights, Distance, Regions).
+     3. Interactive Itinerary: A central 'Day Selector' driving a content card that changes based on state. 
+     4. Data Analytics: A Chart.js visualization comparing cultural vs. modern urban vs. nature activities.
+     5. Actionable Tools: A Maps List with a copy-to-clipboard functionality via FAB.
+     Rationale: Travel planning in 2026 requires high-density information that is easily accessible on mobile devices.
+-->
+<!-- Visualization & Content Choices:
+     - Activity Mix: Doughnut Chart (Chart.js) to visualize the balance of the trip.
+     - Interactive Chips: For day-by-day navigation, adhering to M3 chip guidelines.
+     - Logistics Cards: Clear, high-contrast groupings for Hotel and Transit data.
+     - CONFIRMATION: NO SVG used. Unicode characters (&#x...) used for all iconography. 
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Top App Bar -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">&#127800;</span>
+                <span class="font-bold text-xl tracking-tight text-stone-900">Japan 2026</span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-stone-600">
+                <a href="#itinerary" class="hover:text-purple-700">ITINERARY</a>
+                <a href="#logistics" class="hover:text-purple-700">LOGISTICS</a>
+                <a href="#maps" class="hover:text-purple-700">MAPS</a>
+            </div>
+            <div class="px-4 py-1.5 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
+                MAY 12 - 23
+            </div>
+        </div>
+    </nav>
+
+    <!-- FAB for Maps -->
+    <div class="fab" onclick="copyMapsList()">
+        <span>&#128203;</span>
+        <span class="hidden sm:inline">Copy Maps List</span>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Hero Summary -->
+        <header class="mb-12">
+            <h1 class="text-4xl md:text-6xl font-bold text-stone-900 mb-4 tracking-tight leading-tight">
+                The Peak & The Path
+            </h1>
+            <p class="text-lg text-stone-500 max-w-2xl leading-relaxed">
+                Welcome to your 2026 expedition. We've balanced your 1:00 AM Haneda arrival with a high-speed transit to Osaka, followed by the serenity of Kyoto and the majestic views of Mount Fuji.
+            </p>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+            <div class="m3-card flex flex-col items-center text-center">
+                <span class="text-3xl mb-2">&#128197;</span>
+                <span class="text-xl font-bold">12</span>
+                <span class="text-xs text-stone-400 uppercase font-medium">Days</span>
+            </div>
+            <div class="m3-card flex flex-col items-center text-center">
+                <span class="text-3xl mb-2">&#127984;</span>
+                <span class="text-xl font-bold">5</span>
+                <span class="text-xs text-stone-400 uppercase font-medium">Cities</span>
+            </div>
+            <div class="m3-card flex flex-col items-center text-center">
+                <span class="text-3xl mb-2">&#128507;</span>
+                <span class="text-xl font-bold">1</span>
+                <span class="text-xs text-stone-400 uppercase font-medium">Peak</span>
+            </div>
+            <div class="m3-card flex flex-col items-center text-center">
+                <span class="text-3xl mb-2">&#128645;</span>
+                <span class="text-xl font-bold">550+</span>
+                <span class="text-xs text-stone-400 uppercase font-medium">KM Shinkansen</span>
+            </div>
+        </div>
+
+        <!-- Itinerary Interface -->
+        <section id="itinerary" class="mb-20">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-3xl font-bold text-stone-900">Daily Expedition</h2>
+                <div class="h-px flex-grow bg-stone-200"></div>
+            </div>
+
+            <!-- Scrollable Chips -->
+            <div class="flex overflow-x-auto no-scrollbar gap-2 mb-8 pb-2" id="day-chips-container">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Content Panel -->
+            <div class="m3-card" id="itinerary-display">
+                <div class="flex flex-col md:flex-row justify-between mb-8 gap-4">
+                    <div>
+                        <span id="display-date" class="text-sm font-bold text-purple-600 uppercase tracking-widest"></span>
+                        <h3 id="display-title" class="text-3xl font-bold text-stone-900 mt-2"></h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 bg-stone-100 text-stone-600 rounded-lg text-xs font-bold" id="display-region"></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-stone-400 text-xs uppercase tracking-tighter flex items-center gap-2">
+                            &#9728; Morning
+                        </h4>
+                        <p id="display-morning" class="text-stone-700 leading-relaxed"></p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-stone-400 text-xs uppercase tracking-tighter flex items-center gap-2">
+                            &#127780; Afternoon
+                        </h4>
+                        <p id="display-afternoon" class="text-stone-700 leading-relaxed"></p>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="font-bold text-stone-400 text-xs uppercase tracking-tighter flex items-center gap-2">
+                            &#127769; Evening
+                        </h4>
+                        <p id="display-evening" class="text-stone-700 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="mt-10 p-4 bg-purple-50 rounded-2xl border border-purple-100 flex gap-4">
+                    <span class="text-xl">&#128647;</span>
+                    <div>
+                        <p class="text-xs font-bold text-purple-800 uppercase mb-1">Transit Note</p>
+                        <p id="display-note" class="text-sm text-purple-900 italic"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Logistics Section -->
+        <section id="logistics" class="mb-20">
+            <div class="flex items-center gap-4 mb-8">
+                <h2 class="text-3xl font-bold text-stone-900">Infrastructure</h2>
+                <div class="h-px flex-grow bg-stone-200"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Hotels Card -->
+                <div class="m3-card bg-stone-900 text-stone-100 border-none">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        &#127976; Station Hub Hotels
+                    </h3>
+                    <div class="space-y-6">
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
+                            <p class="text-[10px] font-black text-purple-400 uppercase tracking-widest mb-1">Osaka (3 Nights)</p>
+                            <p class="font-bold">Hotel Nikko Osaka</p>
+                            <p class="text-xs text-stone-400 mt-1">Directly connected to Shinsaibashi Station. Ideal for midnight food runs in Dotonbori.</p>
+                        </div>
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
+                            <p class="text-[10px] font-black text-purple-400 uppercase tracking-widest mb-1">Kyoto (3 Nights)</p>
+                            <p class="font-bold">The Thousand Kyoto</p>
+                            <p class="text-xs text-stone-400 mt-1">Sustainability-focused luxury right at Kyoto Station. Essential for early temple buses.</p>
+                        </div>
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
+                            <p class="text-[10px] font-black text-purple-400 uppercase tracking-widest mb-1">Tokyo (4 Nights)</p>
+                            <p class="font-bold">Keio Plaza Hotel Shinjuku</p>
+                            <p class="text-xs text-stone-400 mt-1">Center of the Fuji day-trip universe. Direct bus/train links to Kawaguchiko.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Train Strategy -->
+                <div class="m3-card">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        &#127915; Transit Strategy
+                    </h3>
+                    <div class="space-y-5">
+                        <div class="flex gap-4 items-start">
+                            <span class="text-xl">&#128642;</span>
+                            <div>
+                                <p class="font-bold text-sm">SmartEX App Booking</p>
+                                <p class="text-xs text-stone-500">Book Shinkansen "Nozomi" seats exactly 30 days out for May 12 & May 18.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-xl">&#128179;</span>
+                            <div>
+                                <p class="font-bold text-sm">Welcome Suica (iPhone/Android)</p>
+                                <p class="text-xs text-stone-500">Load onto Apple/Google Wallet at Haneda. Used for all subways and Nara/Kyoto buses.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-xl">&#128507;</span>
+                            <div>
+                                <p class="font-bold text-sm">Fuji Excursion Ltd. Express</p>
+                                <p class="text-xs text-stone-500">Reserved seat train from Shinjuku to Kawaguchiko. Book one month in advance.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8 pt-8 border-t border-stone-100">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Activity Balance</p>
+                        <div class="chart-container">
+                            <canvas id="mixChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maps Column -->
+                <div class="m3-card bg-stone-50" id="maps">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        &#128205; Google Maps Registry
+                    </h3>
+                    <div class="space-y-6 max-h-[500px] overflow-y-auto pr-2 no-scrollbar" id="maps-list">
+                        <div>
+                            <p class="text-[10px] font-black text-purple-700 uppercase tracking-widest mb-2">Osaka & Nara</p>
+                            <ul class="text-xs text-stone-600 space-y-1.5 list-disc pl-4">
+                                <li>Dotonbori Glico Sign</li>
+                                <li>Kuromon Ichiba Market</li>
+                                <li>Osaka Castle Park</li>
+                                <li>Umeda Sky Building</li>
+                                <li>Todai-ji Temple</li>
+                                <li>Nara Park Deer Area</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-purple-700 uppercase tracking-widest mb-2">Kyoto Central</p>
+                            <ul class="text-xs text-stone-600 space-y-1.5 list-disc pl-4">
+                                <li>Fushimi Inari Taisha</li>
+                                <li>Kiyomizu-dera</li>
+                                <li>Sannen-zaka Street</li>
+                                <li>Arashiyama Bamboo Grove</li>
+                                <li>Kinkaku-ji (Gold)</li>
+                                <li>Nishiki Market</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-purple-700 uppercase tracking-widest mb-2">Tokyo & Peak</p>
+                            <ul class="text-xs text-stone-600 space-y-1.5 list-disc pl-4">
+                                <li>Lake Kawaguchiko</li>
+                                <li>Chureito Pagoda</li>
+                                <li>Shibuya Scramble</li>
+                                <li>Senso-ji (Asakusa)</li>
+                                <li>TeamLab Planets</li>
+                                <li>Meiji Jingu Shrine</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-12 border-t border-stone-200 bg-white text-center">
+        <p class="text-stone-400 text-xs font-bold uppercase tracking-widest">
+            Japan Expedition Concierge &bull; 2026 Edition
+        </p>
+    </footer>
+
+    <script>
+        // Data Architecture
+        const itinerary = [
+            {
+                d: 1, date: "May 12, 2026", region: "Osaka", title: "The Midnight Descent",
+                m: "Arrive Haneda at 1:00 AM. Since check-in is later, rest at Haneda Garden spa or a transit lounge. Catch the 6:00 AM Keikyu Express to Shinagawa, then Shinkansen to Shin-Osaka.",
+                a: "Drop luggage at Hotel Nikko Osaka. Head to Kuromon Ichiba for fresh sushi and grilled scallops. Wander the Amerikamura youthful district.",
+                e: "Experience the sensory overload of Dotonbori. Eat Takoyaki and Okonomiyaki at the street stalls. See the Glico Man in full neon.",
+                n: "Book Shinkansen tickets via SmartEX exactly 30 days before May 12."
+            },
+            {
+                d: 2, date: "May 13, 2026", region: "Nara", title: "Deer & Giant Buddhas",
+                m: "Take the Kintetsu-Nara line to Nara. Enter Nara Park and interact with the bowing sacred deer.",
+                a: "Visit Todai-ji Temple, housing the Great Buddha. Explore Kasuga Taisha Shrine's lantern-lined paths.",
+                e: "Return to Osaka. Explore the retro Shinsekai district for Kushikatsu (fried skewers) and vintage gaming vibes.",
+                n: "The Kintetsu-Nara station is closer to the park than the JR station."
+            },
+            {
+                d: 3, date: "May 14, 2026", region: "Osaka", title: "Castles & Clouds",
+                m: "Visit Osaka Castle and its museum. Walk the massive stone walls and moats.",
+                a: "Head to Umeda. Ascend the Umeda Sky Building for panoramic city views. Shop at the massive Grand Front Osaka.",
+                e: "Try high-end Yakiniku in Kitashinchi or explore the 'Omaide Yokocho' style alleys near Namba.",
+                n: "Umeda Sky Building is best visited 30 minutes before sunset."
+            },
+            {
+                d: 4, date: "May 15, 2026", region: "Kyoto", title: "The Old World",
+                m: "Check out of Osaka. Take a 30-min train to Kyoto Station. Drop bags at The Thousand Kyoto. Head to Fushimi Inari Taisha.",
+                a: "Hike through the 10,000 torii gates. Visit Kiyomizu-dera and overlook the city from the wooden terrace.",
+                e: "Stroll through the Gion district at twilight. Look for Geiko and Maiko heading to evening appointments.",
+                n: "Kyoto station luggage lockers are plentiful but fill up by 10 AM."
+            },
+            {
+                d: 5, date: "May 16, 2026", region: "Kyoto", title: "Bamboo & River",
+                m: "Early start at Arashiyama Bamboo Grove. Visit the world-class Tenryu-ji Zen garden.",
+                a: "Cross the Togetsukyo Bridge. Hike up to the Iwatayama Monkey Park for city views and interactions.",
+                e: "Walk Pontocho Alley, a narrow street by the river with hundreds of tiny traditional restaurants.",
+                n: "Arashiyama is best experienced before 8:30 AM for quiet photos."
+            },
+            {
+                d: 6, date: "May 17, 2026", region: "Kyoto", title: "Gold & Zen",
+                m: "Visit Kinkaku-ji (Golden Pavilion). Its reflection in the pond is a masterpiece of Japanese landscaping.",
+                a: "Visit Ryoan-ji for the famous minimalist rock garden. Head to Nishiki Market for lunch and food shopping.",
+                e: "Free evening. Consider a traditional tea ceremony or a sake tasting in the Fushimi Sake District.",
+                n: "Nishiki Market starts closing down around 5:00 PM."
+            },
+            {
+                d: 7, date: "May 18, 2026", region: "Tokyo", title: "Return to the Future",
+                m: "Board the Shinkansen for Tokyo. Arrive in Shinagawa, transfer to Shinjuku. Check into Keio Plaza.",
+                a: "Head to Shibuya. See the Scramble and the Hachiko statue. Visit Shibuya Sky for the ultimate rooftop view.",
+                e: "Explore Shinjuku's 'Omoide Yokocho' (Memory Lane) for dinner. See the 3D Cat billboard at Cross Shinjuku.",
+                n: "Shinjuku station is the busiest in the world; use Google Maps 'Live View' for navigation."
+            },
+            {
+                d: 8, date: "May 19, 2026", region: "Mt. Fuji", title: "The Grand Peak",
+                m: "Take the Fuji Excursion direct train from Shinjuku to Kawaguchiko. Head to Chureito Pagoda for the iconic view.",
+                a: "Visit Oishi Park for floral frames of Mt. Fuji. Ride the Mt. Fuji Panoramic Ropeway.",
+                e: "Return to Shinjuku. Have a bowl of world-class Ramen or Tsukemen nearby.",
+                n: "Fuji is weather-dependent; have May 20 as a backup day if visibility is low."
+            },
+            {
+                d: 9, date: "May 20, 2026", region: "Tokyo", title: "Tradition & Tech",
+                m: "Visit Asakusa's Senso-ji Temple. Walk through the Nakamise shopping street.",
+                a: "Head to Akihabara Electric Town. Explore multi-story anime, gaming, and electronics shops.",
+                e: "Take the water bus from Asakusa to Odaiba for a view of the Rainbow Bridge at night.",
+                n: "Asakusa is excellent for traditional snacks like Ningyo-yaki."
+            },
+            {
+                d: 10, date: "May 21, 2026", region: "Tokyo", title: "Shrines & Subculture",
+                m: "Visit Meiji Jingu Shrine in the heart of Harajuku. It's a peaceful forested oasis.",
+                a: "Explore Harajuku's Takeshita Street for crepes and crazy fashion. Walk to Omotesando for luxury architecture.",
+                e: "Head to Nakameguro for a more local dining vibe by the canal or explore the vintage shops of Shimokitazawa.",
+                n: "Harajuku is most energetic on weekends, but weekdays are more walkable."
+            },
+            {
+                d: 11, date: "May 22, 2026", region: "Tokyo", title: "Art & Last Bites",
+                m: "Experience TeamLab Planets in Toyosu (Immersive digital art). Note: You will walk through water.",
+                a: "Visit Tsukiji Outer Market for final sushi street food. Shop at Ginza's massive Uniqlo and stationary shops.",
+                e: "Final celebratory dinner. Head to Haneda Terminal 3 by 11:30 PM for your 2:20 AM flight on May 23.",
+                n: "Don Quijote (Donki) in Shibuya is open 24/7 for last-minute souvenir shopping."
+            },
+            {
+                d: 12, date: "May 23, 2026", region: "Haneda", title: "Sayonara",
+                m: "Departure at 2:20 AM from Haneda (HND). Safe flight home!",
+                a: "-",
+                e: "-",
+                n: "This is a travel day. No sightseeing."
+            }
+        ];
+
+        let activeDay = 1;
+
+        // Implementation Logic
+        function renderChips() {
+            const container = document.getElementById('day-chips-container');
+            container.innerHTML = '';
+            itinerary.forEach(item => {
+                const chip = document.createElement('div');
+                chip.className = `chip ${item.d === activeDay ? 'chip-active' : ''}`;
+                chip.innerHTML = `Day ${item.d}`;
+                chip.onclick = () => {
+                    activeDay = item.d;
+                    renderChips();
+                    updateDisplay();
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        function updateDisplay() {
+            const day = itinerary.find(d => d.d === activeDay);
+            const panel = document.getElementById('itinerary-display');
+            
+            // Fade effect
+            panel.style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('display-date').innerText = day.date;
+                document.getElementById('display-title').innerText = day.title;
+                document.getElementById('display-region').innerText = day.region;
+                document.getElementById('display-morning').innerText = day.m;
+                document.getElementById('display-afternoon').innerText = day.a;
+                document.getElementById('display-evening').innerText = day.e;
+                document.getElementById('display-note').innerText = day.n;
+                panel.style.opacity = '1';
+                panel.style.transition = 'opacity 0.3s ease';
+            }, 150);
+        }
+
+        function copyMapsList() {
+            const listText = document.getElementById('maps-list').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = "My Japan 2026 Maps List:\n\n" + listText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // Custom M3 Snackbar logic
+            const fab = document.querySelector('.fab');
+            const originalText = fab.innerHTML;
+            fab.innerHTML = "<span>&#10003;</span> <span>Copied to Clipboard</span>";
+            setTimeout(() => {
+                fab.innerHTML = originalText;
+            }, 2500);
+        }
+
+        function initMixChart() {
+            const ctx = document.getElementById('mixChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cultural/Historic', 'Urban/Neon', 'Nature/Fuji'],
+                    datasets: [{
+                        data: [50, 30, 20],
+                        backgroundColor: ['#6750A4', '#E7E0EC', '#49454F'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+
+        // Initialization
+        window.onload = () => {
+            renderChips();
+            updateDisplay();
+            initMixChart();
+        };
+    </script>
+</body>
+</html>
